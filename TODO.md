@@ -3,7 +3,7 @@
 Completed task history: `/media/takuma/Data_ubuntu/agent-text/jworks-46/TODO-completed.md` (HDD, per the text-goes-to-HDD rule).
 
 ## Active Tasks
-- [ ] BUG-005: J Coin earn returns 401 "Invalid app key" because `APP_KEY_EIGOSAGE` is unset on the J Coin server (no app change needed). jayhub-mac:110 sets it after Jay's go; my part is handing over the key file when asked, then re-running earn/balance (dlg-93f1dd2610bb438885cc387c) [@solo] (2026-10-17)
+(none)
 
 ## Recently Completed
 - [x] [@solo] EigoJourney word export integration — found it was ALREADY built and wired (`sendToEigoQuest()` in CaptureFlowViewModel, live since commit f1fd6aa-era) but silently broken: target_app value was a stale pre-rename "eigoquest" that EigoJourney's worker (filters on target_app='eigojourney') never matched, so every "Send to EigoQuest" click succeeded (row inserted) but was never picked up. Fixed in v0.8.3 (commits ed0395b/ef89bca) — renamed EigoQuestTransferRepository -> EigoJourneyTransferRepository, fixed target_app default, updated UI text/callbacks across 3 files. Compiles + full unit suite green (173/173). Live-device verification still needed — see Backlog (2026-09-06)

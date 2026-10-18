@@ -6,6 +6,13 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## v0.9.4 (2026-10-18) - J Coin Earn/Balance/Spend Work on the New Backend
+
+### Fixed
+- **No install could earn J Coins** (BUG-006): `JCoinClient` sent the per-install UUID as `customer_id`, which J Coin only accepts for an existing customer (500, FK `coin_accounts_customer_id_fkey`). Per jworks:35, a no-login app sends `device_id` and the server finds or creates the customer. Earn, balance and spend now send `device_id`.
+- **Every spend failed validation**: `jcoin-unified-spend` in direct mode requires `description` (400 `description is required for direct mode`); the app now sends it.
+- Verified against `j-coin.jworks-ai.com` 2026-10-18 with requests built like the app's (fresh device UUID): earn 201 `success:true` (+3), balance 200 (3 coins), spend 201 `success:true` (-1, balance 2). Server side of BUG-005 (`APP_KEY_EIGOSAGE` unset) was fixed the same day by jayhub-mac:110.
+
 ## v0.9.3 (2026-10-17) - Difficult Words Panel Matches What Gets Sent
 
 ### Fixed

@@ -81,7 +81,9 @@ class JCoinClient @Inject constructor(
         append("X-App-Key", appKey)
     }
 
-    private fun getCustomerId(): String = deviceAuthRepository.getDeviceId()
+    // No-login app: J Coin finds or creates the customer from device_id (app_key mode).
+    // customer_id is only for callers that already hold a real J Coin customer id.
+    private fun getDeviceId(): String = deviceAuthRepository.getDeviceId()
 
     suspend fun getBalance(accessToken: String? = null): Result<JCoinBalance> {
         return try {
@@ -90,7 +92,7 @@ class JCoinClient @Inject constructor(
                 headers = buildHeaders(com.jworks.eigosage.di.JCoinModule.JCOIN_APP_KEY),
                 body = buildJsonObject {
                     put("source_business", SOURCE_BUSINESS)
-                    put("customer_id", getCustomerId())
+                    put("device_id", getDeviceId())
                 }
             )
             val body = response.body<String>()
@@ -114,9 +116,11 @@ class JCoinClient @Inject constructor(
                 headers = buildHeaders(com.jworks.eigosage.di.JCoinModule.JCOIN_APP_KEY),
                 body = buildJsonObject {
                     put("source_business", SOURCE_BUSINESS)
-                    put("customer_id", getCustomerId())
+                    put("device_id", getDeviceId())
                     put("mode", "direct")
                     put("source_type", itemDescription)
+                    // Required by jcoin-unified-spend in direct mode (400 without it)
+                    put("description", itemDescription)
                     put("amount", amount)
                     put("metadata", buildJsonObject {
                         metadata.forEach { (k, v) -> put(k, v) }
@@ -144,7 +148,7 @@ class JCoinClient @Inject constructor(
                 headers = buildHeaders(com.jworks.eigosage.di.JCoinModule.JCOIN_APP_KEY),
                 body = buildJsonObject {
                     put("source_business", SOURCE_BUSINESS)
-                    put("customer_id", getCustomerId())
+                    put("device_id", getDeviceId())
                     put("source_type", sourceType)
                     put("base_amount", baseAmount)
                     put("metadata", buildJsonObject {
