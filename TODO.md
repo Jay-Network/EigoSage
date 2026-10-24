@@ -54,3 +54,4 @@ Completed task history: `/media/takuma/Data_ubuntu/agent-text/jworks-46/TODO-com
 ## Backlog
 - [backlog] S1-ES-2: OCR pipeline performance profiling (blocked: requires device testing, sprint P1)
 - [backlog] Gemini Live: verify mic/speaker voice round-trip on a real device (code shipped v0.9.0 — AudioPcmRecorder/AudioPcmPlayer/LiveSessionViewModel/LiveSessionScreen, reachable via the mic icon in the camera sidebar; blocked: requires device testing) [@solo] (2026-10-10)
+- [backlog] Next time the iOS (iPad) app is built: change both `runs-on: macos-14` in `.github/workflows/eigolens-ios.yml` to `macos-15`. macos-14 rejects our 2026-03-09 Apple p12 with "MAC verification failed" (proved on KanjiJourney run 40060542313; fix Jay-Network/KanjiJourney dc1c261), per jworks:66. Note: editing that file on master triggers the workflow, and a push run deploys to TestFlight, so do it only together with an intended iOS release [@solo] (2026-10-24)
