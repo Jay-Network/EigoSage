@@ -17,8 +17,12 @@ android {
         applicationId = "com.jworks.eigosage"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        // Single source of truth: the repo's VERSION file (MAJOR.MINOR.PATCH).
+        // versionCode = MAJOR*10000 + MINOR*100 + PATCH, so it rises with every bump.
+        val appVersion = rootProject.file("VERSION").readText().trim()
+        val (vMajor, vMinor, vPatch) = appVersion.split(".").map { it.toInt() }
+        versionCode = vMajor * 10000 + vMinor * 100 + vPatch
+        versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

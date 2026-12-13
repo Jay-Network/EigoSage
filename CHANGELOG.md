@@ -6,6 +6,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## v0.9.5 (2026-12-13) - App Reports Its Real Version
+
+### Fixed
+- **The app reported version 0.1.0** (BUG-008): `versionName`/`versionCode` in `app/build.gradle.kts` had never been bumped. They are now read from the repo's `VERSION` file (`versionCode` = MAJOR*10000 + MINOR*100 + PATCH), so every bump reaches the app and Play.
+
 ## v0.9.4 (2026-10-18) - J Coin Earn/Balance/Spend Work on the New Backend
 
 ### Fixed

@@ -19,4 +19,4 @@ Small pieces a helper could take:
 - Check a list of English words: give a likely CEFR level and flag words that look like OCR misreads.
 - Label a logcat excerpt: OCR, enrichment, network, or crash, with the key line.
 
-Not for a helper: anything that touches the app's keys, signing secrets or release builds.
+Not for a helper: release builds or app signing.
