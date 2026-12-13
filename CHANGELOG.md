@@ -6,6 +6,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## v0.9.7 (2026-12-13) - Keep the Gemini Key Out of Public CI Artifacts
+
+### Security
+- **Reverted v0.9.6's CI key injection.** Jay-Network/EigoSage is a public repo, so its Actions artifacts (debug-apk, release-aab) can be downloaded by any GitHub user, and a Gemini key compiled into them could be extracted and billed to us. The one run that had the key (49181697001) was cancelled before uploading anything (0 artifacts). CI builds again carry no Gemini key; BUG-007 stays open for a safe design before any tester or store release.
+
 ## v0.9.6 (2026-12-13) - CI Builds Can Carry the Gemini Key
 
 ### Fixed
