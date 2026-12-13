@@ -28,6 +28,15 @@ jobs:
 
       - run: chmod +x gradlew
 
+      # Without GEMINI_API_KEY the app has no built-in Gemini key and every AI
+      # feature is off unless the user pastes their own key (BUG-007).
+      - name: Create local.properties
+        env:
+          GEMINI_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          echo "GEMINI_API_KEY=$GEMINI_KEY" >> local.properties
+
       - name: Build debug APK
         run: ./gradlew :app:assembleDebug
 
@@ -94,6 +103,7 @@ jobs:
           SB_URL: ${{ secrets.SUPABASE_URL }}
           SB_ANON: ${{ secrets.SUPABASE_ANON_KEY }}
           GCP_ID: ${{ secrets.GCP_WEB_CLIENT_ID }}
+          GEMINI_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           cat > local.properties << EOF
           sdk.dir=$ANDROID_HOME
@@ -104,6 +114,7 @@ jobs:
           AUTH_SUPABASE_URL=$SB_URL
           AUTH_SUPABASE_ANON_KEY=$SB_ANON
           GCP_WEB_CLIENT_ID=$GCP_ID
+          GEMINI_API_KEY=$GEMINI_KEY
           EOF
 
       - name: Build release AAB

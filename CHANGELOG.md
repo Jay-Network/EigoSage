@@ -6,6 +6,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## v0.9.6 (2026-12-13) - CI Builds Can Carry the Gemini Key
+
+### Fixed
+- **CI-built APKs and AABs had no Gemini key** (BUG-007, part 1): both CI jobs now write `GEMINI_API_KEY` into `local.properties` from a `GEMINI_API_KEY` repo secret (passed through `env:`, never inlined). Until that secret exists the value is empty, which is the old behaviour. Part 2 is setting the secret (credential owner jayhub:67).
+
 ## v0.9.5 (2026-12-13) - App Reports Its Real Version
 
 ### Fixed
