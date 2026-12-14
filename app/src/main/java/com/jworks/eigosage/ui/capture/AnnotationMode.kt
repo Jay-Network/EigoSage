@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import com.jworks.eigosage.R
 import com.jworks.eigosage.data.ai.ChatPersona
 import com.jworks.eigosage.data.ai.ScanMode
+import com.jworks.eigosage.domain.models.CefrLevel
 import com.jworks.eigosage.domain.models.EnrichedWord
 import com.jworks.eigosage.ui.camera.DefinitionPanel
 import com.jworks.eigosage.ui.camera.DefinitionSkeleton
@@ -216,6 +217,7 @@ fun AnnotationMode(
                 onAddToStudy = { viewModel.addDifficultWordsToStudy() },
                 isAddingToStudy = isAddingToStudy,
                 addToStudyResult = addToStudyResult,
+                cefrThreshold = cefrThreshold,
                 onChatClick = handleChatClick,
                 onSendChatMessage = handleSendChatMessage,
                 onDismissChat = handleDismissChat,
@@ -244,6 +246,7 @@ fun AnnotationMode(
                 onAddToStudy = { viewModel.addDifficultWordsToStudy() },
                 isAddingToStudy = isAddingToStudy,
                 addToStudyResult = addToStudyResult,
+                cefrThreshold = cefrThreshold,
                 onChatClick = handleChatClick,
                 onSendChatMessage = handleSendChatMessage,
                 onDismissChat = handleDismissChat,
@@ -276,6 +279,7 @@ private fun PortraitPanel(
     onAddToStudy: () -> Unit = {},
     isAddingToStudy: Boolean = false,
     addToStudyResult: String? = null,
+    cefrThreshold: CefrLevel = CefrLevel.B2,
     onChatClick: () -> Unit = {},
     onSendChatMessage: (String) -> Unit = {},
     onDismissChat: () -> Unit = {},
@@ -351,6 +355,7 @@ private fun PortraitPanel(
                         onAddToStudy = onAddToStudy,
                         isAddingToStudy = isAddingToStudy,
                         addToStudyResult = addToStudyResult,
+                        cefrThreshold = cefrThreshold,
                         onChatClick = onChatClick,
                         onSendChatMessage = onSendChatMessage,
                         onDismissChat = onDismissChat,
@@ -384,6 +389,7 @@ private fun LandscapePanel(
     onAddToStudy: () -> Unit = {},
     isAddingToStudy: Boolean = false,
     addToStudyResult: String? = null,
+    cefrThreshold: CefrLevel = CefrLevel.B2,
     onChatClick: () -> Unit = {},
     onSendChatMessage: (String) -> Unit = {},
     onDismissChat: () -> Unit = {},
@@ -453,6 +459,7 @@ private fun LandscapePanel(
                         onAddToStudy = onAddToStudy,
                         isAddingToStudy = isAddingToStudy,
                         addToStudyResult = addToStudyResult,
+                        cefrThreshold = cefrThreshold,
                         onChatClick = onChatClick,
                         onSendChatMessage = onSendChatMessage,
                         onDismissChat = onDismissChat,
@@ -536,6 +543,7 @@ private fun PanelContent(
     onAddToStudy: () -> Unit = {},
     isAddingToStudy: Boolean = false,
     addToStudyResult: String? = null,
+    cefrThreshold: CefrLevel = CefrLevel.B2,
     onChatClick: () -> Unit = {},
     onSendChatMessage: (String) -> Unit = {},
     onDismissChat: () -> Unit = {},
@@ -595,7 +603,16 @@ private fun PanelContent(
                     enrichedWords = enrichedWords,
                     onWordClick = onWordClick,
                     interactionMode = interactionMode,
-                    onInteractionModeChange = onInteractionModeChange
+                    onInteractionModeChange = onInteractionModeChange,
+                    wordActions = DifficultWordActions(
+                        threshold = cefrThreshold,
+                        onSendToEigoJourney = onSendToEigoJourney,
+                        isSendingToEigoJourney = isSendingToEigoJourney,
+                        eigoJourneySendResult = eigoJourneySendResult,
+                        onAddToStudy = onAddToStudy,
+                        isAddingToStudy = isAddingToStudy,
+                        addToStudyResult = addToStudyResult
+                    )
                 )
             }
             is PanelState.AiAnalysis -> {
@@ -611,7 +628,16 @@ private fun PanelContent(
                     interactionMode = interactionMode,
                     onInteractionModeChange = onInteractionModeChange,
                     onChatClick = onChatClick,
-                    scanMode = scanMode
+                    scanMode = scanMode,
+                    wordActions = DifficultWordActions(
+                        threshold = cefrThreshold,
+                        onSendToEigoJourney = onSendToEigoJourney,
+                        isSendingToEigoJourney = isSendingToEigoJourney,
+                        eigoJourneySendResult = eigoJourneySendResult,
+                        onAddToStudy = onAddToStudy,
+                        isAddingToStudy = isAddingToStudy,
+                        addToStudyResult = addToStudyResult
+                    )
                 )
             }
             is PanelState.Chat -> {

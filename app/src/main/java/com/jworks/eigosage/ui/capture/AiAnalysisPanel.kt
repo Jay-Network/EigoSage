@@ -31,7 +31,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -76,17 +76,17 @@ fun AiAnalysisPanel(
     interactionMode: InteractionMode = InteractionMode.TAP,
     onInteractionModeChange: (InteractionMode) -> Unit = {},
     onChatClick: () -> Unit = {},
-    scanMode: ScanMode = ScanMode.DEFAULT
+    scanMode: ScanMode = ScanMode.DEFAULT,
+    wordActions: DifficultWordActions = DifficultWordActions()
 ) {
-    var selectedTab by remember { mutableIntStateOf(0) }
-
-    // Filter difficult words for the Words tab
-    val difficultWords = remember(enrichedWords) {
-        enrichedWords
-            .filter { it.cefr != null && it.cefr.ordinalIndex >= CefrLevel.B1.ordinalIndex }
-            .distinctBy { it.text }
+    // Same level and list as the Difficult Words panel the student just left
+    val difficultWords = remember(enrichedWords, wordActions.threshold) {
+        difficultWordsAtLevel(enrichedWords, wordActions.threshold)
     }
     val hasWords = difficultWords.isNotEmpty()
+
+    // Open on the AI's answer, not on the word list the student already saw
+    var selectedTab by remember { mutableIntStateOf(if (hasWords) 1 else 0) }
 
     Column(modifier = modifier.fillMaxSize()) {
         // Header
@@ -100,9 +100,10 @@ fun AiAnalysisPanel(
         )
 
         // Tabs
-        PrimaryTabRow(
+        PrimaryScrollableTabRow(
             selectedTabIndex = selectedTab,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            edgePadding = 0.dp
         ) {
             if (hasWords) {
                 Tab(
@@ -144,10 +145,18 @@ fun AiAnalysisPanel(
                 // Words tab
                 DifficultWordsPanel(
                     words = difficultWords,
-                    threshold = CefrLevel.B1,
+                    threshold = wordActions.threshold,
                     onWordClick = onWordClick,
                     onDismiss = onDismiss,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    onAiAnalyze = { selectedTab = 1 },
+                    onSendToEigoJourney = wordActions.onSendToEigoJourney,
+                    isSendingToEigoJourney = wordActions.isSendingToEigoJourney,
+                    eigoJourneySendResult = wordActions.eigoJourneySendResult,
+                    onAddToStudy = wordActions.onAddToStudy,
+                    isAddingToStudy = wordActions.isAddingToStudy,
+                    addToStudyResult = wordActions.addToStudyResult,
+                    onChatClick = onChatClick
                 )
             } else {
                 // Summary (when no Words tab)
@@ -185,11 +194,7 @@ fun AiAnalysisPanel(
         }
 
         // Footer
-        AiPanelFooter(
-            processingTimeMs = response.processingTimeMs,
-            tokensUsed = response.tokensUsed,
-            onChatClick = onChatClick
-        )
+        AiPanelFooter(onChatClick = onChatClick)
     }
 }
 
@@ -204,15 +209,14 @@ fun AiLoadingPanel(
     enrichedWords: List<EnrichedWord> = emptyList(),
     onWordClick: (String) -> Unit = {},
     interactionMode: InteractionMode = InteractionMode.TAP,
-    onInteractionModeChange: (InteractionMode) -> Unit = {}
+    onInteractionModeChange: (InteractionMode) -> Unit = {},
+    wordActions: DifficultWordActions = DifficultWordActions()
 ) {
     // Start on Words tab (index 0) so user can study while AI loads
     var selectedTab by remember { mutableIntStateOf(0) }
 
-    val difficultWords = remember(enrichedWords) {
-        enrichedWords
-            .filter { it.cefr != null && it.cefr.ordinalIndex >= CefrLevel.B1.ordinalIndex }
-            .distinctBy { it.text }
+    val difficultWords = remember(enrichedWords, wordActions.threshold) {
+        difficultWordsAtLevel(enrichedWords, wordActions.threshold)
     }
     val hasWords = difficultWords.isNotEmpty()
 
@@ -227,9 +231,10 @@ fun AiLoadingPanel(
         )
 
         // Tabs — Words first (if available), then AI loading tabs
-        PrimaryTabRow(
+        PrimaryScrollableTabRow(
             selectedTabIndex = selectedTab,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            edgePadding = 0.dp
         ) {
             if (hasWords) {
                 Tab(
@@ -273,11 +278,17 @@ fun AiLoadingPanel(
             0 -> if (hasWords) {
                 DifficultWordsPanel(
                     words = difficultWords,
-                    threshold = CefrLevel.B1,
+                    threshold = wordActions.threshold,
                     onWordClick = onWordClick,
                     onDismiss = onDismiss,
                     modifier = Modifier.weight(1f),
-                    isAiLoading = true
+                    isAiLoading = true,
+                    onSendToEigoJourney = wordActions.onSendToEigoJourney,
+                    isSendingToEigoJourney = wordActions.isSendingToEigoJourney,
+                    eigoJourneySendResult = wordActions.eigoJourneySendResult,
+                    onAddToStudy = wordActions.onAddToStudy,
+                    isAddingToStudy = wordActions.isAddingToStudy,
+                    addToStudyResult = wordActions.addToStudyResult
                 )
             } else {
                 // Summary loading placeholder
@@ -491,15 +502,15 @@ private fun parseAiSections(raw: String): List<AiSection> {
         when {
             line.startsWith("### ") -> {
                 flush()
-                currentTitle = line.removePrefix("### ").trim()
+                currentTitle = line.removePrefix("### ").trim().replace("**", "")
             }
             line.startsWith("## ") -> {
                 flush()
-                currentTitle = line.removePrefix("## ").trim()
+                currentTitle = line.removePrefix("## ").trim().replace("**", "")
             }
             line.startsWith("# ") -> {
                 flush()
-                currentTitle = line.removePrefix("# ").trim()
+                currentTitle = line.removePrefix("# ").trim().replace("**", "")
             }
             else -> currentBody += line
         }
@@ -559,20 +570,14 @@ private fun AiSectionCard(section: AiSection) {
 // -- Footer --
 
 @Composable
-private fun AiPanelFooter(
-    processingTimeMs: Long,
-    tokensUsed: Int?,
-    onChatClick: () -> Unit = {}
-) {
+private fun AiPanelFooter(onChatClick: () -> Unit = {}) {
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Chat with Claude button
         AssistChip(
             onClick = onChatClick,
             label = {
@@ -594,38 +599,6 @@ private fun AiPanelFooter(
                 leadingIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer
             )
         )
-
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            AssistChip(
-                onClick = {},
-                label = {
-                    Text(
-                        text = "${processingTimeMs}ms",
-                        style = MaterialTheme.typography.labelSmall
-                    )
-                },
-                colors = AssistChipDefaults.assistChipColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            )
-            tokensUsed?.let {
-                Spacer(Modifier.width(8.dp))
-                AssistChip(
-                    onClick = {},
-                    label = {
-                        Text(
-                            text = "$it tokens",
-                            style = MaterialTheme.typography.labelSmall
-                        )
-                    },
-                    colors = AssistChipDefaults.assistChipColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                )
-            }
-        }
     }
 }
 
@@ -876,3 +849,19 @@ private fun readingEaseLabel(score: Double): String = when {
     score >= 30 -> "Difficult"
     else -> "Very Difficult"
 }
+
+/** What the Difficult Words list inside the AI panels needs to behave like the main list. */
+data class DifficultWordActions(
+    val threshold: CefrLevel = CefrLevel.B2,
+    val onSendToEigoJourney: () -> Unit = {},
+    val isSendingToEigoJourney: Boolean = false,
+    val eigoJourneySendResult: String? = null,
+    val onAddToStudy: () -> Unit = {},
+    val isAddingToStudy: Boolean = false,
+    val addToStudyResult: String? = null
+)
+
+private fun difficultWordsAtLevel(words: List<EnrichedWord>, threshold: CefrLevel): List<EnrichedWord> =
+    words
+        .filter { it.cefr != null && it.cefr.ordinalIndex >= threshold.ordinalIndex }
+        .distinctBy { it.text }

@@ -67,6 +67,12 @@ fun LoginScreen(
         }
     }
 
+    LaunchedEffect(uiState.isGuest) {
+        if (uiState.isGuest && !uiState.isLoggedIn) {
+            onContinueAsGuest()
+        }
+    }
+
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
         Column(
             modifier = Modifier
@@ -249,7 +255,7 @@ fun LoginScreen(
 
             // Guest mode
             OutlinedButton(
-                onClick = onContinueAsGuest,
+                onClick = { viewModel.continueAsGuest() },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),

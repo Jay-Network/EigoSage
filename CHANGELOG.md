@@ -6,6 +6,21 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## v0.9.8 (2026-12-13) - Playtest Fixes: AI Panel Buttons, Guest Remembered
+
+Found by playing EigoSage as a student on an emulator (Jay's playtest order, via jworks:44).
+
+### Fixed
+- **Study and EigoJourney buttons did nothing inside the AI panel** (BUG-009): the AI panels built their word list without those actions. They now work there too ("Added 13 to study deck", 13 words sent to EigoJourney).
+- **The AI panel used a fixed B1 level** (BUG-009): it showed 16 words at B1+ right after the main list showed 13 at B2+. It now uses the student's own level.
+- **A guest was sent back to the sign-in screen on every launch** (BUG-010): "Try as Guest" is now remembered, the same way a signed-in session is.
+
+### Changed
+- AI Analyze now opens on the AI's answer (Summary), not on the word list the student just saw; its "AI Analyze" button jumps there.
+- AI panel tabs scroll instead of breaking labels mid-word ("Summa/ry", "Readabi/lity").
+- Section titles no longer show raw markdown asterisks ("1. **Summary**").
+- Removed the processing-time and token-count chips from the student's view.
+
 ## v0.9.7 (2026-12-13) - Keep the Gemini Key Out of Public CI Artifacts
 
 ### Security

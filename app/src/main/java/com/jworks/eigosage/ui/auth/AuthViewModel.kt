@@ -1,6 +1,7 @@
 package com.jworks.eigosage.ui.auth
 
 import android.app.Activity
+import android.content.Context
 import android.util.Log
 import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
@@ -11,6 +12,7 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.jworks.eigosage.BuildConfig
 import com.jworks.eigosage.domain.auth.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,19 +24,25 @@ data class AuthUiState(
     val error: String? = null,
     val isLoggedIn: Boolean = false,
     val isSignUpMode: Boolean = false,
+    val isGuest: Boolean = false,
     val googleSignInAvailable: Boolean = BuildConfig.GCP_WEB_CLIENT_ID.isNotBlank()
 )
 
 @HiltViewModel
 class AuthViewModel @Inject constructor(
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
 
     companion object {
         private const val TAG = "AuthVM"
+        private const val PREFS_NAME = "eigosage_auth"
+        private const val KEY_GUEST_CHOSEN = "guest_chosen"
     }
 
-    private val _uiState = MutableStateFlow(AuthUiState())
+    private val prefs by lazy { context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
+
+    private val _uiState = MutableStateFlow(AuthUiState(isGuest = prefs.getBoolean(KEY_GUEST_CHOSEN, false)))
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
 
     init {
@@ -48,6 +56,12 @@ class AuthViewModel @Inject constructor(
                 _uiState.value = _uiState.value.copy(isLoggedIn = state.isLoggedIn)
             }
         }
+    }
+
+    /** Remembered, so a guest is not sent back to the sign-in screen on every launch. */
+    fun continueAsGuest() {
+        prefs.edit().putBoolean(KEY_GUEST_CHOSEN, true).apply()
+        _uiState.value = _uiState.value.copy(isGuest = true)
     }
 
     private fun restoreSession() {
